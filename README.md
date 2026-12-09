@@ -6,6 +6,15 @@ Everride is an endless third-person 3D motorcycle riding experience built with T
 
 [Play Everride](https://maneeshnandan.github.io/everride/) (requires GitHub Pages deployment)
 
+## v1.7 — Performance & Offline Support
+
+- Installable app manifest and versioned service worker. GitHub Pages ships the pinned Three.js module and its license locally; after the initial cache installation, rides can run offline.
+- Browser installation is offered where supported. On iOS, use Safari → Share → Add to Home Screen. Availability depends on browser support; offline installation needs a successful first online visit.
+- Rebuild the rolling world every 16 m instead of 4 m while keeping 4 m road mesh resolution. Eco mode computes fewer grass instances spread across the same distance.
+- Throttled HUD and audio updates, reduced menu rendering and no rendering while the tab is hidden.
+- Release garage WebGL contexts when closed and pause on game graphics-context loss, with restoration handling.
+- Extended regression suite: 60,000 simulated traffic steps covering 105 km; browser smoke checks now include crash/restart and offline reload.
+
 ## v1.6 — Graphics & Immersion
 
 - Three camera modes: chase, rider cockpit, and cinematic (automatically falls back to chase in tunnels).
@@ -100,7 +109,7 @@ Open `index.html` in a modern WebGL-capable browser or serve the repository with
 python -m http.server 8000
 ```
 
-Open http://localhost:8000. Internet access is required to load Three.js from its CDN. No backend, build step, image files or model downloads are required.
+Open http://localhost:8000. The source file falls back to the pinned CDN if a local engine is absent. To run offline locally, install `three@0.160.1` with npm, create `vendor/`, copy `node_modules/three/build/three.module.js` and `node_modules/three/LICENSE` to `vendor/three.module.js` and `vendor/THREE-LICENSE`, then serve over localhost. The included Pages workflow packages these automatically. No backend or database is required.
 
 ## Deploy
 
@@ -108,6 +117,6 @@ Enable GitHub Pages under Settings → Pages. Use GitHub Actions with the includ
 
 ## Release status
 
-v1.6 introduces graphics and immersion improvements. JavaScript syntax and adaptive quality threshold checks passed in development. Persistent Node regression tests now gate deployment, and a separate Playwright Chromium smoke workflow tests desktop and emulated mobile interactions. Full visual quality, real-device performance and workflow results are not yet qualified.
+v1.7 focuses on runtime efficiency and offline readiness. JavaScript syntax and a 105 km isolated traffic stress simulation passed in development. The preceding v1.6 Pages deployment and desktop/emulated-mobile smoke workflow passed. The updated v1.7 browser, offline and deployment workflow results must be checked independently. Real-device FPS, battery usage and native home-screen installation have not been measured.
 
 Run regression tests with `node tests/regression.mjs`. For browser smoke tests, install `playwright@1.56.1` and `three@0.160.1`, run `npx playwright install chromium`, then `node tests/browser.mjs`.
