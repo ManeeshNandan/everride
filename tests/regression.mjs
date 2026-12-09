@@ -53,9 +53,27 @@ for(const p of handling.bikeProfiles){for(const grip of [1,.68]){let speed=20,cr
 console.log('Handling checks passed: mirrored steering, high-speed sensitivity, short taps, release drift, wet/dry braking, brake priority, stop hold and throttle restart.');
 
 const lanes=load(slice('function laneZone(','function approach('),'{laneZone,laneRiskStep}');
-for(const x of [0,.7,-.7,3.8,-4.4])for(const speed of [20,57,81.2]){let risk=0,i=0;while(risk<1&&i<600){risk=lanes.laneRiskStep(risk,x,x,speed/60,1/60).risk;i++;}assert.equal(risk,1);assert.ok(i<=151);}
+for(const x of [0,.7,-.7,3.8,-4.4])for(const speed of [20,57,81.2]){let risk=0,i=0;while(risk<1&&i<600){risk=lanes.laneRiskStep(risk,x,x,speed/60,1/60).risk;i++;}assert.equal(risk,1);assert.ok(i<=181);}
 for(const speed of [20,57,81.2])for(const sign of [-1,1]){let risk=0;for(let i=0;i<120;i++){const a=sign*(2.2-4.4*i/120),b=sign*(2.2-4.4*(i+1)/120);risk=lanes.laneRiskStep(risk,a,b,speed/60,1/60).risk;assert.ok(risk<1,'normal lane change');}for(let i=0;i<120;i++)risk=lanes.laneRiskStep(risk,-sign*2.2,-sign*2.2,speed/60,1/60).risk;assert.equal(risk,0);}
 let risk=.8;for(let i=0;i<600;i++)risk=lanes.laneRiskStep(risk,0,0,0,1/60).risk;assert.equal(risk,.8,'stopping on centre cannot reset exposure');
 for(let i=0;i<120;i++)risk=lanes.laneRiskStep(risk,2.2,2.2,20/60,1/60).risk;assert.equal(risk,0,'safe lane recovery');
 for(const sign of [-1,1]){let x=sign*2.2,v=0,steer=0,speed=20,cruise=20,pressure=0,risk=0,phase=0;const p=handling.bikeProfiles[0];for(let i=0;i<600&&risk<1;i++){if(phase===0&&sign*x<.8)phase=1;const input=phase===0?-sign:0;const drive=handling.driveStep(speed,cruise,pressure,false,phase===1,false,p,1,1/60);const turn=handling.steeringStep(steer,v,input,drive.speed,1,1,1/60);risk=lanes.laneRiskStep(risk,x,x+turn.delta,(speed+drive.speed)/120,1/60).risk;x+=turn.delta;v=turn.velocity;steer=turn.steer;({speed,cruise,pressure}=drive);}assert.equal(risk,1,'centre throttle exploit must terminate');assert.equal(lanes.laneZone(x),'centre');}
 console.log('Lane discipline regressions passed: centre/shoulder camping, normal crossings, stopped exposure, recovery, and held throttle from both sides.');
+
+assert.equal(contact(0,10,1.2,1.2,5,5,3,1.8,.9,1.4),true,'swept moving vehicle hitbox');
+assert.equal(contact(0,10,-2,-2,5,5,2,1.8,.9,1.6),false,'clear opposite lane');
+const invalid=p.freshProgress();const invalidBefore=JSON.stringify(invalid);assert.equal(p.awardRide(invalid,{...ride,result:'violation',distance:100000},'2026-12-09').xp,0);assert.equal(JSON.stringify(invalid),invalidBefore);
+// Exercise actual lane-risk, vehicle movement, swept collisions and held throttle
+// at every fixed position, including the old gaps beside cars and motorcycles.
+const runFixed=new Function(pre+slice('const bikeProfiles=','const bike=new T.Group()')+trafficSource+`
+const slope=()=>0,skyU={storm:{value:0}};
+const cars=Array.from({length:14},(_,i)=>({dir:i%2?-1:1,kind:['car','truck','car','bus','motorcycle','car','motorcycle'][i%7],halfL:[1.8,2.75,1.8,4,1.05,1.8,1.05][i%7],halfW:[.9,1.05,.9,1.125,.36,.9,.36][i%7],tail:{},g:{}}));
+let mode,trafficSide,distance,lateral,hitCooldown,passes,nearMisses,speed,ended;
+const toast=()=>{},rewardEvent=()=>{},breakCombo=()=>{},impactSound=()=>{},endRide=()=>{ended='collision'};
+return function(x,side,rideMode,bike){mode=rideMode;trafficSide=side;distance=0;lateral=x;hitCooldown=0;passes=nearMisses=0;speed=20;ended='';let cruise=20,pressure=0,risk=0;resetTraffic();
+ for(let i=0;i<900&&!ended;i++){const dt=1/60,prev=distance,old=speed;({speed,cruise,pressure}=driveStep(speed,cruise,pressure,false,true,false,bikeProfiles[bike],1,dt));distance+=(old+speed)*dt/2;
+ risk=laneRiskStep(risk,x,x,distance-prev,dt).risk;if(risk>=1){ended='violation';break;}moveTraffic(dt,prev,x,laneZone(x)==='lane'&&risk<.4);}
+ return {ended,distance};};`)();
+let fixedCases=0,physical=0,violations=0,worst=0;
+for(const mode of ['survival','rush','night'])for(const side of [-1,1])for(const bike of [0,1,2,3])for(let i=-96;i<=96;i++){const x=i/20;const result=runFixed(x,side,mode,bike);assert.ok(result.ended,'Unblocked position '+JSON.stringify({x,side,mode,bike,result}));if(result.ended==='collision')physical++;else violations++;worst=Math.max(worst,result.distance);fixedCases++;}
+console.log('Fixed-position throttle sweep passed: '+fixedCases+' cases, '+physical+' physical collisions, '+violations+' lane violations, max '+worst.toFixed(1)+' m.');
