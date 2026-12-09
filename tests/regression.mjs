@@ -28,3 +28,15 @@ assert.equal(p.awardRide(data,ride,'2026-12-09').daily,true);assert.equal(p.awar
 for(let i=0;i<30;i++)p.awardRide(data,ride,'2026-12-10');assert.equal(data.history.length,20);assert.equal(p.cleanProgress({xp:'bad'}).xp,0);assert.equal(p.comboMultiplier(100),5);
 let nitro={value:100,locked:false};for(let i=0;i<100;i++)nitro=p.nitroStep(nitro.value,true,false,.05,nitro.locked);assert.ok(nitro.locked&&!nitro.active);assert.equal(p.nitroStep(nitro.value,false,false,.05,nitro.locked).locked,false);
 console.log('Everride regression checks passed: syntax, terrain, bikes, collisions, progression, nitro, adaptive graphics.');
+
+// Long-running traffic pool stress test. No WebGL required.
+const trafficSource=slice('function trafficCount(','const headlight=');
+const simulate=new Function(pre+`const slope=()=>0,skyU={storm:{value:0}};
+const cars=Array.from({length:14},(_,i)=>({dir:i%2?-1:1,kind:['car','truck','car','bus','motorcycle','car','motorcycle'][i%7],halfL:[1.8,2.75,1.8,4,1.05,1.8,1.05][i%7],halfW:[.9,1.05,.9,1.125,.36,.9,.36][i%7],tail:{},g:{}}));
+let mode='rush',trafficSide=-1,distance=0,lateral=0,hitCooldown=1,passes=0,nearMisses=0,speed=35;
+const toast=()=>{},rewardEvent=()=>{},breakCombo=()=>{},impactSound=()=>{},endRide=()=>{throw Error('unexpected collision')};
+`+trafficSource+`
+resetTraffic();for(let i=0;i<60000;i++){const prev=distance;distance+=speed*.05;moveTraffic(.05,prev,lateral);for(const c of cars)if(!Number.isFinite(c.s)||!Number.isFinite(c.v)||c.v<0||Math.abs(c.s-distance)>800)throw Error('unbounded traffic');for(const dir of [1,-1]){const lane=cars.filter(c=>c.enabled&&c.dir===dir).sort((a,b)=>a.s-b.s);for(let j=1;j<lane.length;j++)if(lane[j].s-lane[j-1].s<lane[j].halfL+lane[j-1].halfL-1e-6)throw Error('traffic overlap');}}
+return {distance,count:cars.length};`);
+const long=simulate();assert.equal(long.count,14);assert.equal(long.distance,105000);
+console.log('Long-run traffic stress passed: 60,000 frames, 105 km.');
