@@ -8,6 +8,14 @@ Everride is an endless third-person 3D motorcycle riding experience built with T
 
 ## v2.0.0 — The Road Goes On
 
+### Refined steering and braking
+
+- Left/right keyboard and touch steering use progressive lateral acceleration, lower sensitivity at high speed, quick neutral recovery, and smoother lean/camera motion.
+- Braking has a short pressure ramp, stronger controlled deceleration, priority over throttle and nitro, and an exact full stop. After braking below normal cruise speed, the motorcycle maintains that reduced cruise (including zero) until throttle or nitro is pressed.
+- Throttle release above cruise uses gradual coasting instead of abrupt braking. Wet-road grip remains reduced.
+- Brake and steering buttons visibly respond to keyboard or touch input. The update button is now inside the ride-end panel, fixing the earlier release qualification failure.
+- Deterministic tests cover steering symmetry, short taps, release drift, and dry/wet braking; browser tests exercise keyboard and real emulated touch braking.
+
 - Physics uses bounded substeps of at most 1/60 second, catching up up to 250 ms per rendered frame. This reduces simulation slowdown at low FPS while limiting catch-up work after a stall.
 - Offline cache names include the deployed commit SHA. Updates are offered explicitly between rides, with an offline-readiness indicator; the active ride is never automatically reloaded.
 - Regression tests cover 15/30/60/120 Hz timing and the slow-frame cap.
