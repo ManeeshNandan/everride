@@ -4,17 +4,18 @@
 
 Everride is an endless third-person 3D motorcycle riding experience built with Three.js. Explore a continuously generated mountain road with changing skies, moving traffic and procedural engine and wind audio. There is no finish line; Survival mode ends on a collision, while Free Ride allows recovery.
 
-[Play Everride](https://maneeshnandan.github.io/everride/) (requires GitHub Pages deployment)
+[Play Everride](https://maneeshnandan.github.io/everride/) · [Releases](https://github.com/ManeeshNandan/everride/releases) · [Build status](https://github.com/ManeeshNandan/everride/actions)
 
-## v2.0 RC1 — Release qualification
+## v2.0.0 — The Road Goes On
 
 - Physics uses bounded substeps of at most 1/60 second, catching up up to 250 ms per rendered frame. This reduces simulation slowdown at low FPS while limiting catch-up work after a stall.
 - Offline cache names include the deployed commit SHA. Updates are offered explicitly between rides, with an offline-readiness indicator; the active ride is never automatically reloaded.
 - Regression tests cover 15/30/60/120 Hz timing and the slow-frame cap.
 - Browser qualification includes garage preference persistence, real offline riding after reload, collision and restart, camera switching and voluntary ride completion.
 - Every commit triggers browser smoke and Pages validation.
+- Final update flow prevents activation during active or paused rides and is covered by a browser regression test.
 
-This is a release candidate, not a certified stable release. The prior v1.7 regression, Pages and desktop/emulated-mobile browser runs passed; v2.0 RC1 must pass its own workflows before a stable release tag is issued. Real iOS/Android hardware performance, battery usage and native installation remain unverified.
+The v2.0 RC1 baseline passed its full regression, Pages and desktop/emulated-mobile browser workflows. The final v2.0.0 release is published automatically only after the exact release commit passes regression checks, Pages deployment and browser qualification. Real iOS/Android hardware performance, battery usage, native installation and non-Chromium compatibility remain unverified.
 
 ## v1.7 — Performance & Offline Support
 
@@ -127,6 +128,6 @@ Enable GitHub Pages under Settings → Pages. Use GitHub Actions with the includ
 
 ## Release status
 
-v2.0 RC1 is in release qualification. Check the exact commit's Pages and Browser Smoke runs in GitHub Actions. Earlier v1.7 desktop/emulated-mobile browser tests (including offline reload and crash/restart) and the 105 km traffic simulation passed. The RC1 timing logic passed isolated checks; its expanded browser suite must pass independently.
+The v2.0.0 source is prepared for release. See [Releases](https://github.com/ManeeshNandan/everride/releases) for the published tag and [Actions](https://github.com/ManeeshNandan/everride/actions) for exact-commit evidence. Publication is conditional on all release gates passing. Earlier RC1 regression, deployment and both desktop/emulated-mobile Chromium smoke tests passed. See [release notes](RELEASE_NOTES.md) for scope and limitations.
 
 Run regression tests with `node tests/regression.mjs`. For browser smoke tests, install `playwright@1.56.1` and `three@0.160.1`, run `npx playwright install chromium`, then `node tests/browser.mjs`.
