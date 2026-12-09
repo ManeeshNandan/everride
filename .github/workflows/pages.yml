@@ -26,7 +26,8 @@ jobs:
           cp index.html .nojekyll manifest.webmanifest icon.svg sw.js site/
           cp node_modules/three/build/three.module.js site/vendor/
           cp node_modules/three/LICENSE site/vendor/THREE-LICENSE
-          node --check sw.js
+          sed -i "s/BUILD_REVISION/${GITHUB_SHA}/g" site/sw.js
+          node --check site/sw.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
