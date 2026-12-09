@@ -43,9 +43,16 @@ try{
    await page.locator('#start').click();
    await page.waitForFunction(()=>document.querySelector('#overlay').classList.contains('hidden'),null,{timeout:90000});
    await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:90000});
+   assert.ok(await page.evaluate(async()=>{const cacheKeys=await caches.keys();return cacheKeys.some(k=>k.startsWith('everride-shell-v2.0'));}));
    await context.setOffline(true);
    await page.reload();
    await page.waitForFunction(()=>document.querySelector('#start')?.textContent==='Start riding',null,{timeout:90000});
+   await page.locator('#garageToggle').click();
+   assert.equal(await page.locator('#bikeColor').inputValue(),'blue');
+   await page.locator('#garageToggle').click();
+   await page.locator('#mode').selectOption('free');
+   await page.locator('#start').click();
+   await page.waitForFunction(()=>parseFloat(document.querySelector('#distance').textContent)>0,null,{timeout:90000});
    await context.setOffline(false);
    assert.deepEqual(errors,[],name+' page or shader errors');
    console.log(name+' browser smoke passed');
