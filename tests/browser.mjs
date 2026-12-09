@@ -71,6 +71,25 @@ try{
     console.log('Fixed valid-lane full throttle met moving traffic');
     await page.locator('#start').click();
     await page.waitForFunction(()=>document.querySelector('#overlay').classList.contains('hidden')&&document.querySelector('#panelTitle').textContent==='Riding');
+    // Real keyboard overtake: move into the opposite lane, pass, return.
+    const activeRide=()=>page.locator('#overlay').evaluate(el=>el.classList.contains('hidden'));
+    await page.keyboard.down('ArrowUp');
+    try{
+     await page.keyboard.down('ArrowLeft');
+     try{await page.waitForFunction(()=>Number(document.querySelector('#laneMarker').dataset.offset)<=-1.9||!document.querySelector('#overlay').classList.contains('hidden'),null,{timeout:90000});}finally{await page.keyboard.up('ArrowLeft');}
+     assert.ok(await activeRide(),'Lane crossing must not end a ride');
+     await page.waitForFunction(()=>Number(document.querySelector('#passes').textContent)>=1||!document.querySelector('#overlay').classList.contains('hidden'),null,{timeout:90000});
+     assert.ok(await activeRide(),'The overtake must complete without a crash');
+     await page.keyboard.down('ArrowRight');
+     try{await page.waitForFunction(()=>Number(document.querySelector('#laneMarker').dataset.offset)>=1.9||!document.querySelector('#overlay').classList.contains('hidden'),null,{timeout:90000});}finally{await page.keyboard.up('ArrowRight');}
+     assert.ok(await activeRide(),'Return to the original lane must be allowed');
+    }finally{await page.keyboard.up('ArrowUp');}
+    await page.locator('#pause').click();
+    await page.locator('#finish').click();
+    assert.equal(await page.locator('#panelTitle').textContent(),'Ride complete.');
+    console.log('Keyboard overtake and return passed');
+    await page.locator('#start').click();
+    await page.waitForFunction(()=>document.querySelector('#overlay').classList.contains('hidden')&&document.querySelector('#panelTitle').textContent==='Riding');
    }
    await page.keyboard.down('ArrowRight');
    try{await page.waitForFunction(()=>!document.querySelector('#overlay').classList.contains('hidden')&&document.querySelector('#panelTitle')?.textContent==='Ride ended.',null,{timeout:90000});}finally{await page.keyboard.up('ArrowRight');}
