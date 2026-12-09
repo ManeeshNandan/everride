@@ -6,7 +6,18 @@ Everride is an endless third-person 3D motorcycle riding experience built with T
 
 [Play Everride](https://maneeshnandan.github.io/everride/) · [Releases](https://github.com/ManeeshNandan/everride/releases) · [Build status](https://github.com/ManeeshNandan/everride/actions)
 
-## v2.0.1 — Fair Play patch
+## v2.0.2 — Traffic and fair-play correction
+
+- Traffic varies its lateral position smoothly within its own lane; swept collision detection accounts for both the rider and moving vehicle's lateral positions.
+- Valid riding corridors are restricted to 1.35–3.05 m from the road centre on either side, closing the fixed gaps left beside narrower vehicles. The HUD depicts the actual corridor boundaries.
+- A temporary lane crossing remains allowed. Outside valid lanes, competitive rides exhaust their safety margin after approximately 3 seconds of normal-speed riding or 150 m, whichever comes first; low-speed travel consumes the distance budget. Safe lane travel restores the margin.
+- A ride terminated for a lane violation earns no XP, score, achievements or records. New Survival records are committed only when a non-violating ride ends; closing a tab no longer commits an incomplete ride. Existing saved records are preserved.
+- Restart clears the prior game-over state; tests wait for a fresh, visible game-over panel.
+- Checks for offline updates run on launch and when returning to the tab. Free Ride intentionally remains recoverable and does not enforce competitive lane restrictions.
+
+Validation: the deterministic regression suite passed a sweep of 4,632 full-throttle fixed-position scenarios (193 offsets at 0.05 m intervals, four bikes, two traffic directions, three competitive modes). All terminated: 2,304 vehicle collisions and 2,328 lane violations in the observed run; maximum distance 146.9 m. The previous 105 km traffic-pool stress test, handling and timing tests also passed. Browser smoke and deployment qualification are separate checks; real devices remain unverified.
+
+## v2.0.1 — Fair Play patch (superseded by v2.0.2)
 
 - Competitive modes now enforce lane discipline: prolonged centre-line or shoulder riding consumes a visible safety margin. Crossing the centre for a normal overtake remains allowed.
 - Unsafe exposure is limited to roughly 2.5 seconds at normal cruising speed, or 120 metres at higher speed, whichever comes first. Very slow riding uses the distance limit. Stopping does not clear accumulated exposure; moving within a traffic lane restores it.
