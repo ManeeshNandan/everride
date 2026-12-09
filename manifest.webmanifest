@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Everride — Endless Motorcycle Ride",
+  "short_name": "Everride",
+  "description": "Endless 3D motorcycle riding with traffic and changing scenery.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#121e27",
+  "theme_color": "#101b20",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
