@@ -6,6 +6,17 @@ Everride is an endless third-person 3D motorcycle riding experience built with T
 
 [Play Everride](https://maneeshnandan.github.io/everride/) · [Releases](https://github.com/ManeeshNandan/everride/releases) · [Build status](https://github.com/ManeeshNandan/everride/actions)
 
+## v2.0.1 — Fair Play patch
+
+- Competitive modes now enforce lane discipline: prolonged centre-line or shoulder riding consumes a visible safety margin. Crossing the centre for a normal overtake remains allowed.
+- Unsafe exposure is limited to roughly 2.5 seconds at normal cruising speed, or 120 metres at higher speed, whichever comes first. Very slow riding uses the distance limit. Stopping does not clear accumulated exposure; moving within a traffic lane restores it.
+- A HUD lane-position indicator and warning show when the margin is running low. Exhausting it ends the ride as a lane violation, without inventing a physical collision.
+- Passing/near-miss bonuses in competitive modes require a valid lane position and sufficient safety margin.
+- Free Ride remains unrestricted by the lane-discipline rule. Collision geometry and vehicle hitboxes are unchanged.
+- Deterministic tests reproduce the held-throttle centre-line exploit from both traffic directions, shoulder camping and normal lane changes. The browser workflow includes an end-to-end reproduction.
+
+This is a gameplay fairness measure, not tamper-proof anti-cheat. Browser-local scores and saved data are not suitable for trusted competitive global rankings.
+
 ## v2.0.0 — The Road Goes On
 
 ### Refined steering and braking
