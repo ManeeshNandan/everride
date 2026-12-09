@@ -6,6 +6,15 @@ Everride is an endless third-person 3D motorcycle riding experience built with T
 
 [Play Everride](https://maneeshnandan.github.io/everride/) · [Releases](https://github.com/ManeeshNandan/everride/releases) · [Build status](https://github.com/ManeeshNandan/everride/actions)
 
+## v2.0.3 — Fresh online loading and offline migration
+
+- The original URL now uses network-first HTML navigation once the v2.0.3 service worker is active. Online visits and reloads bypass the browser HTTP cache; a successful HTML response refreshes the offline copy. Network failure, a non-HTML response or HTTP error falls back to the last cached game. The fetch timeout is 4.5 seconds.
+- The pinned Three.js module and static assets retain cache-first loading. Local player data and existing records are not cleared.
+- For older cache-first installations, open [the fresh entry](https://maneeshnandan.github.io/everride/latest.html) online. This distinct path was not cached by legacy workers. If **Update available** appears in the menu, activate it once before returning to the original link. Closing all old game tabs also allows a waiting worker to activate. Query strings alone do not bypass the previous worker's root-page cache.
+- A **Check latest version** button in the idle menu opens the fresh entry. Updates are checked on launch, returning to the tab, reconnecting and restoring a page. An active or paused ride is never automatically reloaded.
+- GitHub Pages packages the fresh entry as an exact copy of the main HTML. For local serving, copy index.html to latest.html as well.
+- The migration regression uses a reproduction of the legacy cache-first worker, a simulated older page and the current full game. It checks the original URL, upgrade activation, a simulated future release, HTTP 503 fallback, offline reload and preservation of saved records and motorcycle settings. Chromium CI runs it alongside the game smoke tests.
+
 ## v2.0.2 — Traffic and fair-play correction
 
 - Traffic varies its lateral position smoothly within its own lane; swept collision detection accounts for both the rider and moving vehicle's lateral positions.
