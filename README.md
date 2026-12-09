@@ -2,9 +2,17 @@
 
 **The road goes on.**
 
-Everride is an endless third-person 3D motorcycle riding experience built with Three.js. Explore a continuously generated mountain road with changing skies, moving traffic and procedural engine and wind audio. There is no finish line.
+Everride is an endless third-person 3D motorcycle riding experience built with Three.js. Explore a continuously generated mountain road with changing skies, moving traffic and procedural engine and wind audio. There is no finish line; Survival mode ends on a collision, while Free Ride allows recovery.
 
 [Play Everride](https://maneeshnandan.github.io/everride/) (requires GitHub Pages deployment)
+
+## v1.1 — Traffic & Survival
+
+- Two-way traffic with cars and trucks, separate lanes, headlights and tail lights, and minimum vehicle spacing.
+- Swept collision checks for head-on and rear-end impacts. Survival mode stops on impact; restart resets the ride without a page reload.
+- Free Ride mode retains recoverable impacts.
+- Overtaking and near-miss bonuses, top speed, final score and a survival distance record stored locally.
+- Right-hand traffic. Stay in the right lane unless overtaking safely.
 
 ## Features
 
@@ -42,4 +50,4 @@ Enable GitHub Pages under Settings → Pages. Use GitHub Actions with the includ
 
 ## Release status
 
-v1.0 is the initial playable implementation. Browser and mobile performance have not yet been independently benchmarked.
+v1.1 adds traffic and survival gameplay. JavaScript syntax and isolated collision checks passed; full WebGL and mobile integration testing remain outstanding. Browser and mobile performance have not yet been independently benchmarked.
