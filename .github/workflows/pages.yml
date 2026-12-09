@@ -19,9 +19,14 @@ jobs:
       - name: Validate gameplay logic
         run: node tests/regression.mjs
       - uses: actions/configure-pages@v5
-      - run: |
-          mkdir -p site
-          cp index.html .nojekyll site/
+      - name: Package offline-ready site
+        run: |
+          npm install --no-save --package-lock=false three@0.160.1
+          mkdir -p site/vendor
+          cp index.html .nojekyll manifest.webmanifest icon.svg sw.js site/
+          cp node_modules/three/build/three.module.js site/vendor/
+          cp node_modules/three/LICENSE site/vendor/THREE-LICENSE
+          node --check sw.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
