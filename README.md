@@ -6,13 +6,23 @@ Everride is an endless third-person 3D motorcycle riding experience built with T
 
 [Play Everride](https://maneeshnandan.github.io/everride/) (requires GitHub Pages deployment)
 
+## v1.2 — Riding Dynamics
+
+- Select left-hand traffic (India/UK) or right-hand traffic before each ride.
+- Cars, trucks, buses and motorcycles with adaptive following speed and illuminated brake lights.
+- Progressive traffic density: 8 to 14 vehicles in a fixed pool, increasing every 1.5 km.
+- Time-based acceleration, braking to a stop, steering inertia and reduced wet-weather grip.
+- Roadside guardrails and barrier collisions, with recoverable impacts in Free Ride.
+- Rider-view and chase cameras (C or Camera button); synthesized impact sound when audio is enabled.
+- Improved input reset, collision restart and traffic recycling.
+
 ## v1.1 — Traffic & Survival
 
 - Two-way traffic with cars and trucks, separate lanes, headlights and tail lights, and minimum vehicle spacing.
 - Swept collision checks for head-on and rear-end impacts. Survival mode stops on impact; restart resets the ride without a page reload.
 - Free Ride mode retains recoverable impacts.
 - Overtaking and near-miss bonuses, top speed, final score and a survival distance record stored locally.
-- Right-hand traffic. Stay in the right lane unless overtaking safely.
+- Selectable traffic direction. Stay in the selected travel lane unless overtaking safely.
 
 ## Features
 
@@ -31,6 +41,7 @@ Everride is an endless third-person 3D motorcycle riding experience built with T
 | Accelerate | Up arrow or Space | Hold throttle |
 | Brake | Down arrow or S | Hold brake |
 | Pause | P | Pause button |
+| Camera | C | Camera button |
 
 Tilt requires a compatible device and permission. Sound starts after interaction.
 
@@ -50,4 +61,4 @@ Enable GitHub Pages under Settings → Pages. Use GitHub Actions with the includ
 
 ## Release status
 
-v1.1 adds traffic and survival gameplay. JavaScript syntax and isolated collision checks passed; full WebGL and mobile integration testing remain outstanding. Browser and mobile performance have not yet been independently benchmarked.
+v1.2 adds riding dynamics and mixed traffic. JavaScript syntax, isolated traffic helper checks, lane selection and an 18,000-step simulated traffic run (22.5 km) passed. Full WebGL and mobile integration testing remain outstanding. Browser and mobile performance have not yet been independently benchmarked.
