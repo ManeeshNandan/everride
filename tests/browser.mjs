@@ -54,6 +54,26 @@ try{
    await page.locator('#start').click();
    await page.waitForFunction(()=>parseFloat(document.querySelector('#distance').textContent)>0,null,{timeout:90000});
    await context.setOffline(false);
+   if(name==='desktop'){
+    // Simulate a subsequent deployment while a ride is still active.
+    const original=assets.get('/sw.js');
+    const next=Buffer.from(original[0].toString().replace('BUILD_REVISION','test-update'));
+    assets.set('/sw.js',[next,original[1]]);
+    try{
+     await page.evaluate(async()=>{const reg=await navigator.serviceWorker.ready;await reg.update();});
+     await page.waitForFunction(async()=>!!(await navigator.serviceWorker.ready).waiting,null,{timeout:90000});
+     assert.equal(await page.locator('#updateApp').isVisible(),false,'update unavailable mid-ride');
+     assert.equal(await page.locator('#overlay').evaluate(e=>e.classList.contains('hidden')),true,'ride still running');
+     await page.locator('#pause').click();
+     assert.equal(await page.locator('#updateApp').isVisible(),false,'update unavailable while paused');
+     await page.locator('#finish').click();
+     await page.locator('#updateApp').waitFor({state:'visible',timeout:90000});
+     await Promise.all([page.waitForEvent('load',{timeout:90000}),page.locator('#updateApp').click()]);
+     await page.waitForFunction(()=>document.querySelector('#start')?.textContent==='Start riding',null,{timeout:90000});
+     await page.waitForFunction(async()=>{const keys=await caches.keys();return keys.some(k=>k.endsWith('test-update'))&&!keys.some(k=>k.includes('BUILD_REVISION'));},null,{timeout:90000});
+     console.log('Explicit offline update and active-ride protection passed');
+    }finally{assets.set('/sw.js',original);}
+   }
    assert.deepEqual(errors,[],name+' page or shader errors');
    console.log(name+' browser smoke passed');
   }finally{await context.close();}
