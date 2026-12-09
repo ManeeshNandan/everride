@@ -25,6 +25,19 @@ try{
    await page.locator('#mode').selectOption('free');
    await page.locator('#start').click();
    await page.waitForFunction(()=>parseFloat(document.querySelector('#distance').textContent)>0,{},{timeout:90000});
+   // Verify the actual keyboard and touch brake, including no automatic acceleration after release.
+   if(name==='mobile'){
+    const brake=page.locator('[data-control="brake"]');
+    // Use a real browser touch sequence so pointer capture works.
+    const box=await brake.boundingBox(),session=await context.newCDPSession(page);
+    await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2}]});
+    try{await page.waitForFunction(()=>Number(document.querySelector('#speed').textContent)===0,null,{timeout:90000});}finally{await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await session.detach();}
+   }else{
+    await page.keyboard.down('ArrowDown');
+    try{await page.waitForFunction(()=>Number(document.querySelector('#speed').textContent)===0,null,{timeout:90000});}finally{await page.keyboard.up('ArrowDown');}
+   }
+   await page.waitForTimeout(500);assert.equal(await page.locator('#speed').textContent(),'0');
+   await page.keyboard.down('ArrowUp');try{await page.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>10,null,{timeout:90000});}finally{await page.keyboard.up('ArrowUp');}
    await page.locator('#camera').click();
    await page.waitForFunction(()=>!document.querySelector('#cockpit').classList.contains('hidden'));
    await page.locator('#camera').click();
