@@ -6,6 +6,19 @@ Everride is an endless third-person 3D motorcycle riding experience built with T
 
 [Play Everride](https://maneeshnandan.github.io/everride/) (requires GitHub Pages deployment)
 
+## v1.4 — Motorcycle Garage
+
+Choose Motorcycle garage before starting or restarting a ride. The rotating procedural 3D preview supports six paint colours, and locked motorcycles can be previewed without equipping them.
+
+| Motorcycle | Top speed | Acceleration (base) | Handling | Unlock (best Survival ride) |
+| --- | ---: | ---: | ---: | ---: |
+| Sport | 205 km/h | 5.8 m/s² | 100% | Available |
+| Cruiser | 169 km/h | 4.3 m/s² | 82% | 1 km |
+| Adventure | 187 km/h | 5.1 m/s² | 112% | 3 km |
+| Superbike | 252 km/h | 7.4 m/s² | 106% | 6 km |
+
+These are fictional gameplay specifications. All classes share the procedural chassis with class-specific visual details, braking and handling profiles. Automatic six-speed transmission affects acceleration and engine pitch. The HUD shows the current gear and motorcycle. Bike and paint preferences and Survival distance records are stored locally; no account is required.
+
 ## v1.3 — World Expansion
 
 - Four continuously blended environments: mountains, pine forest, desert canyon and coastal road. Each occupies 1.8 km, with a repeating 7.2 km world profile.
@@ -71,4 +84,4 @@ Enable GitHub Pages under Settings → Pages. Use GitHub Actions with the includ
 
 ## Release status
 
-v1.3 expands the procedural world. JavaScript syntax and 10,358 terrain samples across repeated world cycles passed, including biome transitions and landmark checks. Earlier v1.2 traffic tests covered 18,000 steps. Full WebGL and mobile integration testing remain outstanding.
+v1.4 introduces the garage and motorcycle-specific handling. JavaScript syntax and 20 profile/gear/acceleration/braking checks passed. Prior terrain and traffic simulation checks remain documented in previous revisions. Actual WebGL rendering, garage preview compatibility and mobile FPS still require browser testing.
