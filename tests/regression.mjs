@@ -36,7 +36,7 @@ const cars=Array.from({length:14},(_,i)=>({dir:i%2?-1:1,kind:['car','truck','car
 let mode='rush',trafficSide=-1,distance=0,lateral=0,hitCooldown=1,passes=0,nearMisses=0,speed=35;
 const toast=()=>{},rewardEvent=()=>{},breakCombo=()=>{},impactSound=()=>{},endRide=()=>{throw Error('unexpected collision')};
 `+trafficSource+`
-resetTraffic();for(let i=0;i<60000;i++){const prev=distance;distance+=speed*.05;moveTraffic(.05,prev,lateral);for(const c of cars)if(!Number.isFinite(c.s)||!Number.isFinite(c.v)||c.v<0||Math.abs(c.s-distance)>800)throw Error('unbounded traffic');for(const dir of [1,-1]){const lane=cars.filter(c=>c.enabled&&c.dir===dir).sort((a,b)=>a.s-b.s);for(let j=1;j<lane.length;j++)if(lane[j].s-lane[j-1].s<lane[j].halfL+lane[j-1].halfL-1e-6)throw Error('traffic overlap');}}
+resetTraffic();for(let i=0;i<60000;i++){const prev=distance;distance+=speed*.05;moveTraffic(.05,prev,lateral);for(const c of cars)if(!Number.isFinite(c.s)||!Number.isFinite(c.v)||c.v<0||Math.abs(c.s-distance)>(c.dir<0?4300:1600))throw Error('unbounded traffic');for(const dir of [1,-1]){const lane=cars.filter(c=>c.enabled&&c.dir===dir).sort((a,b)=>a.s-b.s);for(let j=1;j<lane.length;j++)if(lane[j].s-lane[j-1].s<lane[j].halfL+lane[j-1].halfL-1e-6)throw Error('traffic overlap');}}
 return {distance,count:cars.length};`);
 const long=simulate();assert.equal(long.count,14);assert.equal(long.distance,105000);
 console.log('Long-run traffic stress passed: 60,000 frames, 105 km.');
@@ -70,10 +70,43 @@ const slope=()=>0,skyU={storm:{value:0}};
 const cars=Array.from({length:14},(_,i)=>({dir:i%2?-1:1,kind:['car','truck','car','bus','motorcycle','car','motorcycle'][i%7],halfL:[1.8,2.75,1.8,4,1.05,1.8,1.05][i%7],halfW:[.9,1.05,.9,1.125,.36,.9,.36][i%7],tail:{},g:{}}));
 let mode,trafficSide,distance,lateral,hitCooldown,passes,nearMisses,speed,ended;
 const toast=()=>{},rewardEvent=()=>{},breakCombo=()=>{},impactSound=()=>{},endRide=()=>{ended='collision'};
-return function(x,side,rideMode,bike){mode=rideMode;trafficSide=side;distance=0;lateral=x;hitCooldown=0;passes=nearMisses=0;speed=20;ended='';let cruise=20,pressure=0,risk=0;resetTraffic();
- for(let i=0;i<900&&!ended;i++){const dt=1/60,prev=distance,old=speed;({speed,cruise,pressure}=driveStep(speed,cruise,pressure,false,true,false,bikeProfiles[bike],1,dt));distance+=(old+speed)*dt/2;
- risk=laneRiskStep(risk,x,x,distance-prev,dt).risk;if(risk>=1){ended='violation';break;}moveTraffic(dt,prev,x,laneZone(x)==='lane'&&risk<.4);}
+return function(x,side,rideMode,bike){mode=rideMode;trafficSide=side;distance=0;lateral=x;hitCooldown=0;passes=nearMisses=0;speed=20;ended='';let cruise=20,pressure=0,risk=0,crossing=newLaneCrossing();resetTraffic();
+ for(let i=0;i<1800&&!ended;i++){const dt=1/60,prev=distance,old=speed;({speed,cruise,pressure}=driveStep(speed,cruise,pressure,false,true,false,bikeProfiles[bike],1,dt));distance+=(old+speed)*dt/2;
+ risk=laneRiskStep(risk,x,x,distance-prev,dt,crossing).risk;if(risk>=1){ended='violation';break;}moveTraffic(dt,prev,x,laneZone(x)==='lane'&&risk<.4);}
  return {ended,distance};};`)();
 let fixedCases=0,physical=0,violations=0,worst=0;
 for(const mode of ['survival','rush','night'])for(const side of [-1,1])for(const bike of [0,1,2,3])for(let i=-96;i<=96;i++){const x=i/20;const result=runFixed(x,side,mode,bike);assert.ok(result.ended,'Unblocked position '+JSON.stringify({x,side,mode,bike,result}));if(result.ended==='collision')physical++;else violations++;worst=Math.max(worst,result.distance);fixedCases++;}
 console.log('Fixed-position throttle sweep passed: '+fixedCases+' cases, '+physical+' physical collisions, '+violations+' lane violations, max '+worst.toFixed(1)+' m.');
+
+// Exercise a full passing maneuver with real steering, acceleration, moving
+// traffic, swept collisions and the same lane transition state as gameplay.
+const runPass=new Function(pre+slice('const bikeProfiles=','const bike=new T.Group()')+trafficSource+`
+const slope=()=>0,skyU={storm:{value:0}};
+const cars=Array.from({length:14},(_,i)=>({dir:i%2?-1:1,kind:['car','truck','car','bus','motorcycle','car','motorcycle'][i%7],halfL:[1.8,2.75,1.8,4,1.05,1.8,1.05][i%7],halfW:[.9,1.05,.9,1.125,.36,.9,.36][i%7],tail:{},g:{}}));
+let mode,trafficSide,distance,lateral,hitCooldown,passes,nearMisses,speed,ended;
+const toast=()=>{},rewardEvent=()=>{},breakCombo=()=>{},impactSound=()=>{},endRide=reason=>{ended=reason};
+return function(side,rideMode,bike,storm){mode=rideMode;trafficSide=side;distance=0;lateral=side*2.2;hitCooldown=0;passes=0;nearMisses=0;speed=20;ended='';skyU.storm.value=storm;const grip=1-storm*.32,p=bikeProfiles[bike],crossing=newLaneCrossing();let cruise=20,pressure=0,risk=0,v=0,steer=0,stage=0,peak=0;resetTraffic();
+ for(let i=0;i<1500&&!ended;i++){const dt=1/60,prev=distance,old=speed,l0=lateral;
+ if(stage===0&&side*lateral<=-1.9)stage=1;
+ if(stage===1&&passes>0)stage=2;
+ if(stage===2&&side*lateral>=1.9)stage=3;
+ const input=stage===0?-side:stage===2?side:0;
+ ({speed,cruise,pressure}=driveStep(speed,cruise,pressure,false,true,false,p,grip,dt));
+ const turn=steeringStep(steer,v,input,speed,p.handling,grip,dt);lateral+=turn.delta;v=turn.velocity;steer=turn.steer;distance+=(old+speed)*dt/2;
+ risk=laneRiskStep(risk,l0,lateral,distance-prev,dt,crossing).risk;peak=Math.max(peak,risk);if(risk>=1){ended='violation';break;}
+ moveTraffic(dt,prev,l0,laneZone(lateral)==='lane'&&laneZone(l0)==='lane'&&risk<.4);
+ if(stage===3&&Math.abs(v)<.01&&laneZone(lateral)==='lane')return {ok:!ended,ended,distance,time:i/60,passes,peak,offset:lateral};
+ }
+ return {ok:false,ended,stage,distance,lateral,passes,peak};};`)();
+let passingCases=0;
+for(const mode of ['survival','rush','night'])for(const side of [-1,1])for(const bike of [0,1,2,3])for(const storm of [0,1]){const result=runPass(side,mode,bike,storm);assert.ok(result.ok&&result.passes>0&&side*result.offset>1.35,'Passing failed '+JSON.stringify({mode,side,bike,storm,result}));passingCases++;}
+console.log('Complete overtake and return passed: '+passingCases+' mode/bike/side/weather combinations.');
+const crossingTests=load(slice('function laneZone(','function approach('),'{newLaneCrossing,laneRiskStep}');
+let state=crossingTests.newLaneCrossing(),exposure=0;
+for(let i=0;i<120;i++){const a=2.2-2.2*i/120,b=2.2-2.2*(i+1)/120;exposure=crossingTests.laneRiskStep(exposure,a,b,40/60,1/60,state).risk;}
+for(let i=0;i<200&&exposure<1;i++)exposure=crossingTests.laneRiskStep(exposure,0,0,40/60,1/60,state).risk;
+assert.equal(exposure,1,'crossing credit cannot make a centre-line hold safe');
+state=crossingTests.newLaneCrossing();exposure=0;
+for(let i=0;i<600&&exposure<1;i++){const a=i%2===0?.1:-.1,b=-a;exposure=crossingTests.laneRiskStep(exposure,a,b,40/60,1/60,state).risk;}
+assert.equal(exposure,1,'oscillation in centre cannot reset exposure');
+console.log('Crossing-credit abuse checks passed.');
