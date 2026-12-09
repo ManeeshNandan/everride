@@ -57,13 +57,23 @@ try{
     await page.keyboard.down('ArrowLeft');
     try{await page.waitForFunction(()=>Number(document.querySelector('#laneMarker').dataset.offset)<=.9,null,{timeout:90000});}finally{await page.keyboard.up('ArrowLeft');}
     await page.keyboard.down('ArrowUp');
-    try{await page.waitForFunction(()=>document.querySelector('#panelTitle').textContent==='Ride ended.',null,{timeout:90000});}finally{await page.keyboard.up('ArrowUp');}
+    try{await page.waitForFunction(()=>!document.querySelector('#overlay').classList.contains('hidden')&&document.querySelector('#panelTitle').textContent==='Ride ended.',null,{timeout:90000});}finally{await page.keyboard.up('ArrowUp');}
     assert.match(await page.locator('#panelText').textContent(),/Unsafe lane position/);
-    console.log('Centre-line held-throttle exploit blocked');
+    assert.match(await page.locator('#finalScore').textContent(),/invalid/);
+    assert.equal(await page.locator('#finalXP').textContent(),'+0 XP');
+    console.log('Centre-line held-throttle exploit blocked without rewards');
     await page.locator('#start').click();
+    await page.waitForFunction(()=>document.querySelector('#overlay').classList.contains('hidden')&&document.querySelector('#panelTitle').textContent==='Riding');
+    // No steering: a full throttle ride inside the valid lane must meet traffic.
+    await page.keyboard.down('ArrowUp');
+    try{await page.waitForFunction(()=>!document.querySelector('#overlay').classList.contains('hidden')&&document.querySelector('#panelTitle').textContent==='Ride ended.',null,{timeout:90000});}finally{await page.keyboard.up('ArrowUp');}
+    assert.match(await page.locator('#panelText').textContent(),/collided with/);
+    console.log('Fixed valid-lane full throttle met moving traffic');
+    await page.locator('#start').click();
+    await page.waitForFunction(()=>document.querySelector('#overlay').classList.contains('hidden')&&document.querySelector('#panelTitle').textContent==='Riding');
    }
    await page.keyboard.down('ArrowRight');
-   try{await page.waitForFunction(()=>document.querySelector('#panelTitle')?.textContent==='Ride ended.',null,{timeout:90000});}finally{await page.keyboard.up('ArrowRight');}
+   try{await page.waitForFunction(()=>!document.querySelector('#overlay').classList.contains('hidden')&&document.querySelector('#panelTitle')?.textContent==='Ride ended.',null,{timeout:90000});}finally{await page.keyboard.up('ArrowRight');}
    await page.locator('#start').click();
    await page.waitForFunction(()=>document.querySelector('#overlay').classList.contains('hidden'),null,{timeout:90000});
    await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:90000});
