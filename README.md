@@ -6,6 +6,16 @@ Everride is an endless third-person 3D motorcycle riding experience built with T
 
 [Play Everride](https://maneeshnandan.github.io/everride/) (requires GitHub Pages deployment)
 
+## v2.0 RC1 — Release qualification
+
+- Physics uses bounded substeps of at most 1/60 second, catching up up to 250 ms per rendered frame. This reduces simulation slowdown at low FPS while limiting catch-up work after a stall.
+- Offline cache names include the deployed commit SHA. Updates are offered explicitly between rides, with an offline-readiness indicator; the active ride is never automatically reloaded.
+- Regression tests cover 15/30/60/120 Hz timing and the slow-frame cap.
+- Browser qualification includes garage preference persistence, real offline riding after reload, collision and restart, camera switching and voluntary ride completion.
+- Every commit triggers browser smoke and Pages validation.
+
+This is a release candidate, not a certified stable release. The prior v1.7 regression, Pages and desktop/emulated-mobile browser runs passed; v2.0 RC1 must pass its own workflows before a stable release tag is issued. Real iOS/Android hardware performance, battery usage and native installation remain unverified.
+
 ## v1.7 — Performance & Offline Support
 
 - Installable app manifest and versioned service worker. GitHub Pages ships the pinned Three.js module and its license locally; after the initial cache installation, rides can run offline.
@@ -117,6 +127,6 @@ Enable GitHub Pages under Settings → Pages. Use GitHub Actions with the includ
 
 ## Release status
 
-v1.7 focuses on runtime efficiency and offline readiness. JavaScript syntax and a 105 km isolated traffic stress simulation passed in development. The preceding v1.6 Pages deployment and desktop/emulated-mobile smoke workflow passed. The updated v1.7 browser, offline and deployment workflow results must be checked independently. Real-device FPS, battery usage and native home-screen installation have not been measured.
+v2.0 RC1 is in release qualification. Check the exact commit's Pages and Browser Smoke runs in GitHub Actions. Earlier v1.7 desktop/emulated-mobile browser tests (including offline reload and crash/restart) and the 105 km traffic simulation passed. The RC1 timing logic passed isolated checks; its expanded browser suite must pass independently.
 
 Run regression tests with `node tests/regression.mjs`. For browser smoke tests, install `playwright@1.56.1` and `three@0.160.1`, run `npx playwright install chromium`, then `node tests/browser.mjs`.
