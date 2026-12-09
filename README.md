@@ -6,6 +6,16 @@ Everride is an endless third-person 3D motorcycle riding experience built with T
 
 [Play Everride](https://maneeshnandan.github.io/everride/) (requires GitHub Pages deployment)
 
+## v1.3 — World Expansion
+
+- Four continuously blended environments: mountains, pine forest, desert canyon and coastal road. Each occupies 1.8 km, with a repeating 7.2 km world profile.
+- Procedural mountain tunnels and river bridges with deck, support piers and guardrails.
+- Coastal water and river surfaces with gentle procedural wave animation.
+- Scenic-route signs, bridge and coastal streetlights, and tunnel ceiling lights.
+- Terrain-specific vegetation density, rock and terrain palettes, and varied elevations.
+- Two recycled traffic spotlights illuminate the road in darkness; tunnel lighting reduces daylight smoothly.
+- All scenery is generated from absolute ride distance and reused in fixed-size geometry pools.
+
 ## v1.2 — Riding Dynamics
 
 - Select left-hand traffic (India/UK) or right-hand traffic before each ride.
@@ -61,4 +71,4 @@ Enable GitHub Pages under Settings → Pages. Use GitHub Actions with the includ
 
 ## Release status
 
-v1.2 adds riding dynamics and mixed traffic. JavaScript syntax, isolated traffic helper checks, lane selection and an 18,000-step simulated traffic run (22.5 km) passed. Full WebGL and mobile integration testing remain outstanding. Browser and mobile performance have not yet been independently benchmarked.
+v1.3 expands the procedural world. JavaScript syntax and 10,358 terrain samples across repeated world cycles passed, including biome transitions and landmark checks. Earlier v1.2 traffic tests covered 18,000 steps. Full WebGL and mobile integration testing remain outstanding.
