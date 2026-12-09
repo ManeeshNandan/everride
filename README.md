@@ -6,6 +6,14 @@ Everride is an endless third-person 3D motorcycle riding experience built with T
 
 [Play Everride](https://maneeshnandan.github.io/everride/) · [Releases](https://github.com/ManeeshNandan/everride/releases) · [Build status](https://github.com/ManeeshNandan/everride/actions)
 
+## v2.0.4 — Overtaking and traffic balance
+
+- Greater spacing between same-direction traffic and between oncoming vehicles provides time to move into the opposite lane, overtake and return. Traffic Rush retains shorter gaps than Survival and Night Ride.
+- Genuine movement across the centre line earns limited crossing-progress credit. Holding a fixed position or oscillating around the centre cannot renew this credit. Physical collisions and shoulder restrictions still apply.
+- The dashboard estimates the time until the next oncoming vehicle. This is an advisory based on current speeds, not a guarantee that a pass is safe.
+- All 48 simulated complete overtakes (four motorcycles, three competitive modes, two traffic directions and two weather conditions) passed. All 4,632 fixed-position full-throttle scenarios still ended in a collision or lane violation. The 105 km traffic-pool stress test and handling regressions also passed.
+- Browser qualification includes a keyboard-controlled complete overtake and return, along with prior centre-line exploit, mobile controls and offline tests. Real-device gameplay remains unverified.
+
 ## v2.0.3 — Fresh online loading and offline migration
 
 - The original URL now uses network-first HTML navigation once the v2.0.3 service worker is active. Online visits and reloads bypass the browser HTTP cache; a successful HTML response refreshes the offline copy. Network failure, a non-HTML response or HTTP error falls back to the last cached game. The fetch timeout is 4.5 seconds.
