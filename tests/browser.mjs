@@ -50,7 +50,18 @@ try{
    await page.locator('#pause').click();
    await page.locator('#finish').click();
    await page.locator('#mode').selectOption('survival');
+   await page.locator('#side').selectOption('1');
    await page.locator('#start').click();
+   if(name==='desktop'){
+    // Reproduce the centre-line exploit through the actual game controls.
+    await page.keyboard.down('ArrowLeft');
+    try{await page.waitForFunction(()=>Number(document.querySelector('#laneMarker').dataset.offset)<=.9,null,{timeout:90000});}finally{await page.keyboard.up('ArrowLeft');}
+    await page.keyboard.down('ArrowUp');
+    try{await page.waitForFunction(()=>document.querySelector('#panelTitle').textContent==='Ride ended.',null,{timeout:90000});}finally{await page.keyboard.up('ArrowUp');}
+    assert.match(await page.locator('#panelText').textContent(),/Unsafe lane position/);
+    console.log('Centre-line held-throttle exploit blocked');
+    await page.locator('#start').click();
+   }
    await page.keyboard.down('ArrowRight');
    try{await page.waitForFunction(()=>document.querySelector('#panelTitle')?.textContent==='Ride ended.',null,{timeout:90000});}finally{await page.keyboard.up('ArrowRight');}
    await page.locator('#start').click();
