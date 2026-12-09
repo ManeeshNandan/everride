@@ -1,5 +1,5 @@
 /* Versioned, same-origin offline app shell. No third-party requests cached. */
-const CACHE='everride-shell-v2.0.1-BUILD_REVISION';
+const CACHE='everride-shell-v2.0.2-BUILD_REVISION';
 const scope=new URL(self.registration.scope);
 const files=['./','index.html','manifest.webmanifest','icon.svg','vendor/three.module.js','vendor/THREE-LICENSE'];
 const shell=files.map(p=>new URL(p,scope).href);
