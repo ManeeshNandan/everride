@@ -41,7 +41,7 @@ try{
   const version=()=>page.locator('.brand small').textContent();
   await page.goto(url);
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:90000});
-  await page.evaluate(()=>{localStorage.setItem('everride.best.v1','3500');localStorage.setItem('everride.garage.v1',JSON.stringify({id:'sport',color:'blue'}));});
+  await page.evaluate(()=>{localStorage.setItem('everride.best.v1','3500');localStorage.setItem('everride.garage.v1',JSON.stringify({bike:'cruiser',paint:'blue'}));});
   release='current';
   await page.reload();assert.equal(await page.locator('#version').textContent(),'V2.0.0','legacy worker still serves old page');
   // Even a query string cannot bypass the legacy cache-first root rule.
@@ -54,6 +54,10 @@ try{
   await page.waitForFunction(async()=>{const keys=await caches.keys();return keys.some(k=>k.startsWith('everride-shell-v2.0.3'))&&!keys.some(k=>k.endsWith('legacy-test'));},null,{timeout:90000});
   await page.goto(url);await ready();assert.match(await version(),/V2\.0\.3/);
   assert.equal(await page.evaluate(()=>localStorage.getItem('everride.best.v1')),'3500');
+  assert.match(await page.locator('#garageToggle').textContent(),/Cruiser/);
+  await page.locator('#garageToggle').click();
+  assert.equal(await page.locator('#bikeColor').inputValue(),'blue');
+  await page.locator('#garageToggle').click();
   console.log('Legacy cache migration and original URL recovery passed');
   // Simulate a future HTML deployment without changing the active worker.
   release='next';const before=navigationHits;
@@ -66,6 +70,7 @@ try{
   await page.goto(url);await ready();assert.match(await version(),/V2\.0\.4-TEST/);
   await page.goto(url+'latest.html');await ready();assert.match(await version(),/V2\.0\.4-TEST/);
   assert.equal(await page.evaluate(()=>localStorage.getItem('everride.best.v1')),'3500');
+  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('everride.garage.v1'))),{bike:'cruiser',paint:'blue'});
   await context.setOffline(false);
   assert.deepEqual(errors,[]);
   console.log('Network-first navigation, 503 fallback, offline alias and saved data passed');
