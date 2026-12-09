@@ -6,6 +6,18 @@ Everride is an endless third-person 3D motorcycle riding experience built with T
 
 [Play Everride](https://maneeshnandan.github.io/everride/) (requires GitHub Pages deployment)
 
+## v1.6 — Graphics & Immersion
+
+- Three camera modes: chase, rider cockpit, and cinematic (automatically falls back to chase in tunnels).
+- Rider dashboard showing speed, gear, estimated RPM and nitro charge.
+- High-quality dynamic vehicle shadows, improved motorcycle material shading and additional exhaust details.
+- Wet-road specular shading, raindrop overlays and simulated lightning; crash sparks and camera shake.
+- Gear-dependent engine pitch, brief shift cuts and nitro audio response.
+- Adaptive graphics with measured FPS, sustained performance thresholds and manual High/Eco overrides.
+- Fullscreen where browser support permits (F or the Full screen button).
+
+Wet-road highlights are material-based, not screen-space reflections. The cockpit is a HUD overlay. The motorcycle remains a procedural model.
+
 ## v1.5 — Game Progression
 
 - Four modes: Survival, Free Ride, Traffic Rush (14 active vehicles and closer spacing), and Night Ride (permanent night). All except Free Ride end on impact.
@@ -76,6 +88,7 @@ These are fictional gameplay specifications. All classes share the procedural ch
 | Nitro | Shift or N | Hold Nitro |
 | Pause | P | Pause button |
 | Camera | C | Camera button |
+| Fullscreen | F | Full screen button |
 
 Tilt requires a compatible device and permission. Sound starts after interaction.
 
@@ -95,4 +108,6 @@ Enable GitHub Pages under Settings → Pages. Use GitHub Actions with the includ
 
 ## Release status
 
-v1.5 adds persistent game progression. JavaScript syntax and isolated progression checks passed for once-per-day rewards, day rollover, achievement deduplication, bounded ride history, malformed storage, level and combo limits, Free Ride eligibility and nitro depletion/re-arm. Full browser gameplay, WebGL rendering and mobile performance remain unverified.
+v1.6 introduces graphics and immersion improvements. JavaScript syntax and adaptive quality threshold checks passed in development. Persistent Node regression tests now gate deployment, and a separate Playwright Chromium smoke workflow tests desktop and emulated mobile interactions. Full visual quality, real-device performance and workflow results are not yet qualified.
+
+Run regression tests with `node tests/regression.mjs`. For browser smoke tests, install `playwright@1.56.1` and `three@0.160.1`, run `npx playwright install chromium`, then `node tests/browser.mjs`.
