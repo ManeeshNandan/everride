@@ -40,3 +40,8 @@ resetTraffic();for(let i=0;i<60000;i++){const prev=distance;distance+=speed*.05;
 return {distance,count:cars.length};`);
 const long=simulate();assert.equal(long.count,14);assert.equal(long.distance,105000);
 console.log('Long-run traffic stress passed: 60,000 frames, 105 km.');
+
+const timing=load(slice('function simulationPlan(','function qualityDecision('),'simulationPlan');
+for(const raw of [0,8.33,16.67,50,100,250,500,NaN,-5]){const plan=timing(raw);assert.ok(plan.dt<=1/60+1e-10);assert.ok(Math.abs(plan.count*plan.dt-Math.min(.25,Math.max(0,Number.isFinite(raw)?raw/1000:0)))<1e-9);}
+for(const hz of [15,30,60,120]){let distance=0;for(let i=0;i<hz*10;i++){const plan=timing(1000/hz);for(let j=0;j<plan.count;j++)distance+=20*plan.dt;}assert.ok(Math.abs(distance-200)<1e-7);}
+console.log('Physics timing checks passed: 15/30/60/120 Hz and slow-frame cap.');
