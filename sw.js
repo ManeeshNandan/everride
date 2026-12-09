@@ -1,5 +1,5 @@
 /* Offline app shell: network-first HTML, cache-first pinned engine/assets. */
-const CACHE='everride-shell-v2.0.3-BUILD_REVISION';
+const CACHE='everride-shell-v2.0.4-BUILD_REVISION';
 const scope=new URL(self.registration.scope);
 const files=['index.html','manifest.webmanifest','icon.svg','vendor/three.module.js','vendor/THREE-LICENSE'];
 const shell=files.map(p=>new URL(p,scope).href);
