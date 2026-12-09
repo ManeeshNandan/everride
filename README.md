@@ -6,6 +6,16 @@ Everride is an endless third-person 3D motorcycle riding experience built with T
 
 [Play Everride](https://maneeshnandan.github.io/everride/) (requires GitHub Pages deployment)
 
+## v1.5 — Game Progression
+
+- Four modes: Survival, Free Ride, Traffic Rush (14 active vehicles and closer spacing), and Night Ride (permanent night). All except Free Ride end on impact.
+- Rechargeable nitro (hold Shift, N, or the Nitro touch button): up to 16% above the selected motorcycle's normal maximum speed. Brake overrides boost; release after depletion to re-arm.
+- Overtakes and near misses build an eight-second combo, with a multiplier up to ×5. Score combines distance and event bonuses.
+- Eight achievements, XP and player levels (250 XP per level); daily challenge rewards once per local calendar day, earned in competitive modes.
+- Per-mode personal bests and the last 20 completed rides stored in local browser storage. No global or multiplayer leaderboard.
+- Pause and select **Finish & save ride** to end a ride voluntarily, or restart after a collision. Both paths show detailed results, XP and achievement notifications. Closing a tab does not count as a completed ride.
+- Motorcycle unlocks still use the best Survival distance.
+
 ## v1.4 — Motorcycle Garage
 
 Choose Motorcycle garage before starting or restarting a ride. The rotating procedural 3D preview supports six paint colours, and locked motorcycles can be previewed without equipping them.
@@ -63,6 +73,7 @@ These are fictional gameplay specifications. All classes share the procedural ch
 | Steer | Left/right arrows or A/D | Left/right buttons or tilt |
 | Accelerate | Up arrow or Space | Hold throttle |
 | Brake | Down arrow or S | Hold brake |
+| Nitro | Shift or N | Hold Nitro |
 | Pause | P | Pause button |
 | Camera | C | Camera button |
 
@@ -84,4 +95,4 @@ Enable GitHub Pages under Settings → Pages. Use GitHub Actions with the includ
 
 ## Release status
 
-v1.4 introduces the garage and motorcycle-specific handling. JavaScript syntax and 20 profile/gear/acceleration/braking checks passed. Prior terrain and traffic simulation checks remain documented in previous revisions. Actual WebGL rendering, garage preview compatibility and mobile FPS still require browser testing.
+v1.5 adds persistent game progression. JavaScript syntax and isolated progression checks passed for once-per-day rewards, day rollover, achievement deduplication, bounded ride history, malformed storage, level and combo limits, Free Ride eligibility and nitro depletion/re-arm. Full browser gameplay, WebGL rendering and mobile performance remain unverified.
